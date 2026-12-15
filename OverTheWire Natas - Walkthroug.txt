@@ -1,0 +1,75 @@
+OverTheWire Natas - Walkthroug
+Entrando em http://natas0.natas.labs.overthewire.org/
+Level 0: Inicialmente temos uma mensagem; "You can find the password for the next level on this page."
+Então, inspecionamos o código fonte e achamos: <!--The password for natas1 is scfWG6qNEIdzqVyfRwEGXyNUfFZkZeQ7 -->
+Colocamos essa senha na url http://natas1.natas.labs.overthewire.org/
+
+level 1->2: mais uma vez, uma mensagem; "You can find the password for the next level on this page, but rightclicking has been blocked!"
+Podemos usar o atalho control+U para entrar no código fonte da mesma maneira: <!--The password for natas2 is vsDOxoXyq3wckCP1ZmTZ71ngIA606odB -->
+
+level 2->3: Deparamos com uma mensagem; "There is nothing on this page"
+Analisando o código fonte mais uma vez: temos uma imagem de um pixel, escondida, mas com o diretório a mostra: "files/pixel.png"
+Podemos tentar acessar esse diretório /files, e assim, conseguimos chegar em diretórios que mostram o pixel.png e um arquivo "users.txt", abrindo ele temos:
+# username:password
+alice:BYNdCesZqW
+bob:jw2ueICLvT
+charlie:G5vCxkVV3m
+natas3:K30JrSRHzjxq3paUQuwozY4MNvmNFyhI
+eve:zo4mJWyNj2
+mallory:9urtcpzBmH
+Assim temos a senha do natas3: K30JrSRHzjxq3paUQuwozY4MNvmNFyhI
+
+level 3->4: Aqui não há nada no código fonte da página além da mensagem: "..Not even Google will find it this time", isso nos dá uma dica que o indexador do google está sem permissão para achar algo...
+Geralmente essa lista de autorização fica em robots.txt, vamos tentar procurá-lo então:
+"
+User-agent: *
+Disallow: /s3cr3t/
+"
+portanto há um diretório /s3cr3t/ """escondido""", acessando-o achamos mais um user.txt que possui o login do natas4:
+natas4:JDrPnuZAKyl6MkiqQGFIddrqpvgOASth
+
+level 4->5: Temos a mensagem; "Access disallowed. You are visiting from "http://natas4.natas.labs.overthewire.org/" while authorized users should come only from "http://natas5.natas.labs.overthewire.org/""
+Portanto, temos que acessar essa página como se estivéssemos vindo do subdomínio do natas5... usando o burp suíte conseguimos interceptar o botão refresh page.
+mudando o referer:Referer: http://natas4.natas.labs.overthewire.org/index.php para Referer: http://natas5.natas.labs.overthewire.org/
+temos:
+Access granted. The password for natas5 is e4z2Noy3oqwPJUWzJH0dseN67Cn1sy2M
+
+level 5->6: Temos uma mensagem; "Access disallowed. You are not logged in", ou seja, temos que ""logar"". Analisando os cookies da página temos um cookie loggedin como 0, editamos o cookie para 1 e recarregamos a página:
+"Access granted. The password for natas6 is 7mhjtShJAcld2NYbKHEadnhEwRn2P8VT"
+
+level 6->7: Temos um input e um <a> que leva ao sourcecode da página, onde podemos ver um código de validação do input a uma "secret", no topo do código tem uma importação de uma secret.inc, no diretório "includes/secret.inc". Assim podemos tentar acessar esse diretório, o que nos leva a achar:
+"
+<?
+$secret = "FOEIUWGHFEEUHOFUOIU";
+?>
+"
+portanto, colocando essa secret no input, uma mensagem aparece:
+"
+Access granted. The password for natas7 is B1szg95UcTnrzwnF3i3TzYHlyYh8iBV0
+"
+
+level 7->8: Há uma dica no código fonte dizendo onde está a senha: "<!-- hint: password for webuser natas8 is in /etc/natas_webpass/natas8 -->"
+Se utilizarmos os botões home e about percebemos q eles são passados via query, então, podemos tentar carregar diretórios a partir da query: page=/etc/natas_webpass/natas8
+isso nos retorna a renderização da senha:
+" ugXL95KQmUAJJj6bMezOlBNDyI9Imwkc "
+
+level 8->9:Acessando o botão de view sourcecode, temos um código que mostra uma senha encriptada, e uma função de encriptação que é usada para encriptar a entrada e comparar com a senha encriptada, podemos fazer engenharia reversa na função para descobrir a senha desencriptada:
+a função primeiro aplica base64 inverte esse resultado e depois converte binário para hexadecimal. Logo primeiro teremos que converter o hexadecimal para binário, inverter a string e depois decodar o base64 em cima do resultado.
+Utilizando: https://onlinephp.io/hex2bin; https://onlinestringtools-com.translate.goog/reverse-string?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt&_x_tr_pto=tc;https://www.base64decode.org/
+chegamos a:
+"oubWYf2kBq"
+Colocando isso no input:
+"
+Access granted. The password for natas9 is UdxmI27dTaXmnd1rxKQTfws6jihTdcQ9
+"
+level 9->10: Acessando o código fonte dessa página, vemos que é um dicionário em txt e que procura as palavras baseado no nosso input, mas utilizando passthru, que roda comandos Linux diretamente. Podemos nos aproveitar disso, já que sabemos que todas as senhas estão salvas em diretórios do tipo ../../../../etc/natas_webpass/natas10
+Podemos usar esse input para navegar até esse diretório e ler ele, por isso usaremos o seguinte comando: ;cat ../../../../etc/natas_webpass/natas10;
+Assim, o front nos mostra a senha que é:
+EgjlkzB6E8LJyf2Obt4q7q4ewt5ZWSNv
+
+level 10 -> 11: Nesse nível estamos bloqueados de usar caracteres para isolar o comando grep, como ; & ou |, portanto, temos que usar o comando grep. Pesquisando, percebemos que o grep não análisa simultaneamente só um diretório e pode analisar vários ao mesmo tempo, e como temos acesso ao código fonte, podemos ver como aplicar esse ataque. Adicionando '.' para ele considerar qualquer coisa, e utilizando o diretório q já sabemos com o # para excluir a aparição do dicionário.txt:
+'.' ../../../../etc/natas_webpass/natas11 #
+o Front nos retorna a senha:
+VUMQDmuITOEHzhviLE5V0VG9cPMQkyxd
+
+level 11->12:
