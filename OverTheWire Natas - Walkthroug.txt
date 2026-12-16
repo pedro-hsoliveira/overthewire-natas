@@ -72,4 +72,11 @@ level 10 -> 11: Nesse nível estamos bloqueados de usar caracteres para isolar o
 o Front nos retorna a senha:
 VUMQDmuITOEHzhviLE5V0VG9cPMQkyxd
 
-level 11->12:
+level 11->12: Nesse nivel, sabemos a mensagem que entra (está no código, é um array, que se transforma em json). Sabemos como funciona a codificação, e sabemos a saida.
+No própio código ele usa um artificio interessante do xor_encrypt: Se temos que data^key = data_enconded (sendo ^ o simbolo de operação de XOR), podemos fazer: data^data_enconded e isso nos retorna key, pelas propriedades do XOR.
+Assim, criei um Script PHP que faz essa descriptografia, está em natas11.php
+em decodeSecret ele retorna a key repetida(pois a propia função xor usa o resto para aplicar a encriptação em palavras maiores que a key). então pegamos até antes a repetição 'kBSw', e forjamos um cookie com showpassword=>yes
+Ao aplicar o cookie forjado e recarregar a pagina, nos é retornado a senha:
+EAGkE8uzFTxeoTT2mMst9Xy7PX6guEng
+
+level 12->13:
