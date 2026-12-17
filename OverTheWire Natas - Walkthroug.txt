@@ -79,4 +79,18 @@ em decodeSecret ele retorna a key repetida(pois a propia função xor usa o rest
 Ao aplicar o cookie forjado e recarregar a pagina, nos é retornado a senha:
 EAGkE8uzFTxeoTT2mMst9Xy7PX6guEng
 
-level 12->13:
+level 12->13: Nesse nivel, temos um formulário de envio de uma imagem, no entanto, analisando o código fonte, percebemos que a extensão do arquivo final não é definida pelo tipo de arquivo enviado e sim pelo input hidden filename.
+Também perceba que o servidor é APACHE, então se conseguirmos executar um código php, conseguiremos achar a senha pois sabemos onde ela está(Nas descrições iniciais do jogo fala que todas senhas estão em /etc/natas_webpass/).
+Assim, podemos alterar a extensão do arquivo para php, enviar um arquivo php(pois ele não faz validação da extensão do arquivo para salvar) que irá ler e retornar exatamente o que está contido no diretório que está a senha, como ele é muito curto, não extrapola o limite de 1KB.
+Assim, acessando o arquivo que já foi salvo no servidor, aparece a senha na nossa tela
+g8ba0olAzaSJuyS4gnmbdVVigAICLG1k
+
+level 13->14:Esse nivel é muito parecido com o anterior. Aqui, a gente só tem que burlar mais uma etapa, que é o exif_imagetype. Essa função lê os primeiros bytes do arquivo e vê se sua assinatura equivale a alguma assinatura de arquivos de imagem.
+Portanto, é só adicionar essa assinatura ao nosso arquivo php do level anterior, buscando a senha do natas14. "natas13.py" adiciona essa assinatura ao script "natas13.php", e então ao colocar no site, e alterar a extensão do input hidden. Temos o arquivo adicionado ao servidor.
+Ao abrir o novo arquivo, temos nossa senha do natas14 renderizada na tela:
+A0xXu2x9FW8rb8OSQ4ei6n5VBbLUz8h8
+
+level 14->15: Em primeira análise, esse nivel é uma página de login simples, logo, podemos já pensar em SQL Injection. Acessando o código fonte percebmos que tem uma query crua, sem tratamento, em SQL. Portanto é estabelecido que será mesmo um ataque de sql Injection que nos dará acesso a senha do level 15.
+Então copiando a query em https://onecompiler.com/sqlserver e tratando até conseguirmos fazer ela ter uma condição satisfeita em todas as linhas e isolando a condição da senha pelos comentários.
+Colocamos "OR 1=1;--  no campo de username, a query passa na condição da query retornar mais que 0 linhas. Por tanto, conseguimos a senha:
+GB6USCJYJjwLyYhZUNkE1NwDueiTow6g
